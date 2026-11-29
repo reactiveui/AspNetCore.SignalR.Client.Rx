@@ -12,7 +12,7 @@
     <Nullable>enable</Nullable>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>Compatibility with .NET 8 / 9 / 10 / 11 and .NET Framework 4.6.2 / 4.7.2 / 4.8 / 4.8.1</PackageReleaseNotes>
+    <PackageReleaseNotes>Compatibility with .NET 10 / 11 and .NET Framework 4.7 / 4.7.1 / 4.7.2 / 4.8 / 4.8.1</PackageReleaseNotes>
     <PackageTags>Microsoft;Extensions;SignalR;Rx;Reactive;ReactiveUI.Primitives;net</PackageTags>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisLevel>latest</AnalysisLevel>
