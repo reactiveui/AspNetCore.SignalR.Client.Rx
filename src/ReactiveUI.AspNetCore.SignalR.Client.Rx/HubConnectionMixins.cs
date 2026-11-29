@@ -110,36 +110,9 @@ public static class HubConnectionMixins
         /// A <see cref="IObservable{T}" /> that represents the stream.
         /// </returns>
         /// <exception cref="ArgumentNullException">connection.</exception>
-        public IObservable<T> StreamObservable<T>(HubMethod<T> method, CancellationToken cancellationToken)
-        {
-            _ = connection ?? throw new ArgumentNullException(nameof(connection));
-
-            // Use a CTS linked to the subscription so we can cancel the streaming when disposed.
-            return Observable.Create<T>(async (observer, subscriptionToken) =>
-            {
-                using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, subscriptionToken);
-
-                try
-                {
-                    await foreach (var item in connection.StreamAsync<T>(method.Name, cts.Token).WithCancellation(cts.Token).ConfigureAwait(false))
-                    {
-                        observer.OnNext(item);
-                    }
-
-                    observer.OnCompleted();
-                }
-                catch (OperationCanceledException)
-                {
-                    observer.OnCompleted();
-                }
-                catch (Exception error)
-                {
-                    observer.OnError(error);
-                }
-
-                return Disposable.Empty;
-            });
-        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public IObservable<T> StreamObservable<T>(HubMethod<T> method, CancellationToken cancellationToken) =>
+            connection.StreamObservable(method, cancellationToken, []);
 
         /// <summary>Invokes a streaming hub method on the server using the specified method name, return type and arguments.</summary>
         /// <typeparam name="T">The return type of the streaming server method.</typeparam>
