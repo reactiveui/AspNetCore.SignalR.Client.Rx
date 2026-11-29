@@ -8,15 +8,16 @@ namespace ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive;
 namespace ReactiveUI.AspNetCore.SignalR.Client.Rx;
 #endif
 
-/// <summary>Identifies a strongly typed SignalR hub method.</summary>
-/// <typeparam name="TResult">The result or callback tuple type.</typeparam>
-/// <param name="name">The hub method name.</param>
+/// <summary>Names a hub method and the type it returns or passes to a client handler.</summary>
+/// <typeparam name="TResult">The value an invocation returns, the item type of a stream, or a tuple of the arguments a client handler receives.</typeparam>
+/// <param name="name">The hub method name, matched by SignalR on the server or client.</param>
+/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
 [System.Diagnostics.DebuggerDisplay("{Name,nq} ({ResultType.Name,nq})")]
 public sealed class HubMethod<TResult>(string name)
 {
     /// <summary>Gets the hub method name.</summary>
     public string Name { get; } = name ?? throw new ArgumentNullException(nameof(name));
 
-    /// <summary>Gets the result type represented by this method descriptor.</summary>
+    /// <summary>Gets <typeparamref name="TResult"/> as a <see cref="Type"/>.</summary>
     public Type ResultType => typeof(TResult);
 }

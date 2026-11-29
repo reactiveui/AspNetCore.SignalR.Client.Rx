@@ -8,13 +8,16 @@ namespace ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive;
 namespace ReactiveUI.AspNetCore.SignalR.Client.Rx;
 #endif
 
-/// <summary>Builds observable SignalR hub connections.</summary>
+/// <summary>Creates SignalR hub connections whose lifetime follows a subscription.</summary>
 public static class HubBuilder
 {
-    /// <summary>Creates a HubConnection.</summary>
-    /// <param name="hubConnectionBuilder">The hub connection builder.</param>
-    /// <returns>A HubConnection.</returns>
-    /// <exception cref="ArgumentNullException">The hub connection builder is null.</exception>
+    /// <summary>Builds a new <see cref="HubConnection"/> for each subscription and disposes it when that subscription ends.</summary>
+    /// <param name="hubConnectionBuilder">Configures the builder, for example with the hub URL; its result is built once per subscription.</param>
+    /// <returns>
+    /// An observable that emits one value: the built, unstarted connection and a disposable group. Add the subscriptions
+    /// made on the connection to the group so they end with it.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="hubConnectionBuilder"/> is <see langword="null"/>.</exception>
     public static IObservable<(HubConnection HubConnection, CompositeDisposable Disposables)> Create(Func<HubConnectionBuilder, IHubConnectionBuilder> hubConnectionBuilder)
     {
         _ = hubConnectionBuilder ?? throw new ArgumentNullException(nameof(hubConnectionBuilder));
@@ -29,15 +32,15 @@ public static class HubBuilder
         });
     }
 
-    /// <summary>Disposes the hub connection.</summary>
-    /// <param name="connection">The hub connection.</param>
+    /// <summary>Starts disposing <paramref name="connection"/> without waiting for it to finish.</summary>
+    /// <param name="connection">The connection to dispose.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void DisposeConnection(HubConnection connection) =>
         Observable.FromAsync(() => DisposeConnectionAsync(connection)).Subscribe();
 
-    /// <summary>Asynchronously disposes a hub connection.</summary>
-    /// <param name="connection">The hub connection.</param>
-    /// <returns>A task that completes after disposal.</returns>
+    /// <summary>Disposes <paramref name="connection"/>.</summary>
+    /// <param name="connection">The connection to dispose.</param>
+    /// <returns>A task that completes once the connection is disposed.</returns>
     private static async Task<RxVoid> DisposeConnectionAsync(HubConnection connection)
     {
         await connection.DisposeAsync().ConfigureAwait(false);
