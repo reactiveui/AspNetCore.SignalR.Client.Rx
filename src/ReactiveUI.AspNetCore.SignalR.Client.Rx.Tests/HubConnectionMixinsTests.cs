@@ -339,6 +339,23 @@ public sealed class HubConnectionMixinsTests
         await Assert.That(waitedState).IsEqualTo(HubConnectionState.Connected);
     }
 
+    /// <summary>Verifies state changes report the disconnected state when the connection closes.</summary>
+    /// <returns>A task that represents the asynchronous test operation.</returns>
+    [Test]
+    public async Task StateChangesReportDisconnectedAfterClose()
+    {
+        await using var app = await SignalRTestApp.CreateAsync();
+        await app.Connection.StartAsync().WaitAsync(TestTimeout);
+        var disconnected = new TaskCompletionSource<HubConnectionState>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var subscription = app.Connection.StateChanges()
+            .Where(static state => state == HubConnectionState.Disconnected)
+            .Subscribe(state => disconnected.TrySetResult(state));
+
+        await app.Connection.StopAsync().WaitAsync(TestTimeout);
+
+        await Assert.That(await disconnected.Task.WaitAsync(TestTimeout)).IsEqualTo(HubConnectionState.Disconnected);
+    }
+
     /// <summary>Verifies closed, reconnecting, and reconnected callbacks flow through their observable adapters.</summary>
     /// <returns>A task that represents the asynchronous test operation.</returns>
     [Test]
