@@ -28,7 +28,7 @@ Install-Package ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive
 
 ReactiveUI.AspNetCore.SignalR.Client.Rx provides high-performance, memory-efficient observable APIs for SignalR client applications. The lean package is based on `ReactiveUI.Primitives`; the `.Reactive` package uses `ReactiveUI.Primitives.Reactive` and the `ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive` namespace.
 
-- **Targets:** .NET Framework 4.6.2, .NET 8, .NET 9, .NET 10, and .NET 11
+- **Targets:** .NET Framework 4.7, 4.7.1, 4.7.2, 4.8 and 4.8.1, .NET 10, and .NET 11
 - **Supports:** WPF, WinForms, Console, ASP.NET Core, Razor Pages, and more
 
 ## Quick Start

@@ -2,10 +2,8 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <RoslynAnalysersVersion>5.2.0</RoslynAnalysersVersion>
-    <PrimitivesVersion>9.0.0</PrimitivesVersion>
-    <MicrosoftRuntimePackageVersion>10.0.13</MicrosoftRuntimePackageVersion>
-    <MicrosoftRuntimePackageVersion Condition="'$(TargetFramework)' == 'net8.0'">8.0.32</MicrosoftRuntimePackageVersion>
-    <MicrosoftRuntimePackageVersion Condition="'$(TargetFramework)' == 'net9.0'">9.0.21</MicrosoftRuntimePackageVersion>
+    <PrimitivesVersion>10.2.4</PrimitivesVersion>
+    <MicrosoftRuntimePackageVersion>10.0.15</MicrosoftRuntimePackageVersion>
     <MicrosoftRuntimePackageVersion Condition="'$(TargetFramework)' == 'net11.0'">11.0.0</MicrosoftRuntimePackageVersion>
   </PropertyGroup>
 
