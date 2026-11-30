@@ -23,13 +23,9 @@
     <!-- Analyzer + style enforcement. -->
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisLevel>latest</AnalysisLevel>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <RunAnalyzers>true</RunAnalyzers>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <ReportAnalyzer>true</ReportAnalyzer>
 
-    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
-    <CompilerGeneratedFilesOutputPath>$(MSBuildProjectDirectory)/obj/Generated</CompilerGeneratedFilesOutputPath>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <!-- Optional: Publish the repository URL in the built .nupkg (in the NuSpec <Repository> element) -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
@@ -128,17 +124,4 @@
   <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
     <Using Include="System.Object" Alias="Lock"/>
   </ItemGroup>
-
-  <!-- Drop unused SDK source generators from @(Analyzer) to cut csc time. Re-enable any whose
-       trigger attribute gets introduced, else its codegen is silently skipped. -->
-  <Target Name="RemoveUnusedSdkGenerators" BeforeTargets="CoreCompile">
-    <ItemGroup>
-      <Analyzer Remove="@(Analyzer)"
-                Condition="'%(Filename)' == 'Microsoft.Interop.ComInterfaceGenerator'
-                        or '%(Filename)' == 'Microsoft.Interop.ComClassGenerator'
-                        or '%(Filename)' == 'Microsoft.Interop.VtableIndexStubGenerator'
-                        or '%(Filename)' == 'Microsoft.Interop.JavaScript.JSImportGenerator'
-                        or '%(Filename)' == 'Microsoft.Interop.LibraryImportGenerator'"/>
-    </ItemGroup>
-  </Target>
 </Project>

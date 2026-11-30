@@ -7,14 +7,12 @@
   </Folder>
   <Folder Name="/Items/">
     <File Path="../.editorconfig" />
-    <File Path="../.github/copilot-instructions.md" />
     <File Path="../.github/workflows/ci-build.yml" />
     <File Path="../.github/workflows/codeql.yml" />
     <File Path="../.github/workflows/lock.yml" />
     <File Path="../.github/workflows/release.yml" />
     <File Path="../.gitignore" />
     <File Path="../AGENTS.md" />
-    <File Path="../CLAUDE.md" />
     <File Path="../LICENSE" />
     <File Path="../LICENSE_THIRDPARTY" />
     <File Path="../README.md" />

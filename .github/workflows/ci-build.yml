@@ -19,8 +19,6 @@ jobs:
       productNamespacePrefix: ReactiveUI.AspNetCore.SignalR.Client.Rx
       installWorkloads: true
       testProjects: tests/**/*.csproj
-      minverMinimumMajorMinor: '1.6'
-      testTimeout: '15m'
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 

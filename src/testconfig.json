@@ -4,16 +4,23 @@
       "parallel": false
     }
   },
-  "codeCoverage": {
-    "Configuration": {
-      "Format": "cobertura",
-      "CodeCoverage": {
-        "SkipAutoProperties": true,
-        "ModulePaths": {
-          "Include": [ ".*ReactiveUI\\.AspNetCore\\.SignalR\\.Client\\.Rx(\\.Reactive)?\\.dll" ],
-          "Exclude": [ ".*Tests\\.dll", ".*Benchmarks\\.dll" ]
+  "extensions": [
+    {
+      "extensionId": "Microsoft.Testing.Extensions.CodeCoverage",
+      "settings": {
+        "format": "cobertura",
+        "skipAutoProperties": true,
+        "modulePaths": {
+          "include": [ "ReactiveUI\\.AspNetCore\\.SignalR\\.Client\\.Rx(\\.Reactive)?" ],
+          "exclude": [ ".*\\.Tests", ".*\\.TestRunner\\..*", ".*\\.Test" ]
+        },
+        "sourcePaths": {
+          "exclude": [
+            "**/tests/**",
+            "**/examples/**"
+          ]
         }
       }
     }
-  }
+  ]
 }

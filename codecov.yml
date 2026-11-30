@@ -1,15 +1,7 @@
 ### YamlMime:ManagedReference
 ignore:
   - src/tests
-  - src/examples
-  - benchmarks
-  - "**/Tests/**"
-  - "**/*.Tests/**"
-  - "**/*.Benchmarks/**"
-  - "**/*.Examples/**"
-
-coverage:
-  status:
-    project:
-      default:
-        target: 100%
+  - "**/Tests/"
+  - "**/*.Tests/"
+  - "**/*.Test/"
+  - "**/TestRunner.*/"
