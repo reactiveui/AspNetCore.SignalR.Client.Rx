@@ -2,7 +2,7 @@
 
 <a href="https://github.com/reactiveui/AspNetCore.SignalR.Client.Rx"><img src="https://raw.githubusercontent.com/reactiveui/styleguide/master/logo/logo.svg" alt="ReactiveUI.AspNetCore.SignalR.Client.Rx" width="128"></a>
 
-# ReactiveUI.AspNetCore.SignalR.Client.Rx
+# ReactiveUI.AspNetCore.SignalR.Client.Rx: SignalR hubs as observables
 
 [![Build](https://img.shields.io/github/actions/workflow/status/reactiveui/AspNetCore.SignalR.Client.Rx/ci-build.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/reactiveui/AspNetCore.SignalR.Client.Rx/actions/workflows/ci-build.yml)
 [![NuGet](https://img.shields.io/nuget/v/ReactiveUI.AspNetCore.SignalR.Client.Rx?label=nuget&logo=nuget&logoColor=white&color=004880)](https://www.nuget.org/packages/ReactiveUI.AspNetCore.SignalR.Client.Rx)
@@ -13,167 +13,250 @@
 
 </div>
 
-ReactiveUI.Primitives extensions for Microsoft.AspNetCore.SignalR.Client.
+ReactiveUI.AspNetCore.SignalR.Client.Rx turns a SignalR `HubConnection` into observables. Hub messages, server streams, method calls and connection state all become `IObservable<T>` values, so you can compose them with the rest of your reactive code.
 
-## Installation
+The [order updates example](src/examples/README.md) connects to a hub, handles a dropped connection and reads a server stream in one runnable program.
+
+## Table of Contents
+
+- [Key features](#key-features)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Listen to hub methods](#listen-to-hub-methods)
+- [Start and stop the connection](#start-and-stop-the-connection)
+- [Call the hub](#call-the-hub)
+- [Read a server stream](#read-a-server-stream)
+- [Watch the connection](#watch-the-connection)
+- [Manage a connection with HubBuilder](#manage-a-connection-with-hubbuilder)
+- [API overview](#api-overview)
+- [Behavior details](#behavior-details)
+- [Examples](#examples)
+- [Contribute](#contribute)
+
+## Key features
+
+- Hub messages as observables, with up to eight typed arguments
+- Start and stop the connection as observables, with optional retries
+- Start the connection from any trigger, such as a button click
+- Invoke, send and stream calls that honour a `CancellationToken`
+- Connection state, closed, reconnecting and reconnected events as observables
+- `HubBuilder` to build a connection and clean up its subscriptions in one place
+- Built on `ReactiveUI.Primitives`, with a `.Reactive` package for System.Reactive apps
+- Public API tracking for every target framework
+
+## Install
+
+Pick the package that matches your app.
+
+| Package | Use it when | Namespace |
+| --- | --- | --- |
+| [ReactiveUI.AspNetCore.SignalR.Client.Rx](https://www.nuget.org/packages/ReactiveUI.AspNetCore.SignalR.Client.Rx) | Your app does not depend on System.Reactive | `ReactiveUI.AspNetCore.SignalR.Client.Rx` |
+| [ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive](https://www.nuget.org/packages/ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive) | Your app uses System.Reactive | `ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive` |
 
 ```powershell
-Install-Package ReactiveUI.AspNetCore.SignalR.Client.Rx
+dotnet add package ReactiveUI.AspNetCore.SignalR.Client.Rx
 ```
-
-Use the lean package above when the application does not otherwise depend on System.Reactive. Applications that require System.Reactive interoperability can install the shared-source variant:
 
 ```powershell
-Install-Package ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive
+dotnet add package ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive
 ```
 
-## Overview
+The lean package is built on `ReactiveUI.Primitives`. The `.Reactive` package is built on `ReactiveUI.Primitives.Reactive`, so its observables work with System.Reactive operators. Both have the same API.
 
-ReactiveUI.AspNetCore.SignalR.Client.Rx provides high-performance, memory-efficient observable APIs for SignalR client applications. The lean package is based on `ReactiveUI.Primitives`; the `.Reactive` package uses `ReactiveUI.Primitives.Reactive` and the `ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive` namespace.
+Both packages target modern .NET (`net10.0`, `net11.0`) and .NET Framework (`net47`, `net471`, `net472`, `net48`, `net481`).
 
-- **Targets:** .NET Framework 4.7, 4.7.1, 4.7.2, 4.8 and 4.8.1, .NET 10, and .NET 11
-- **Supports:** WPF, WinForms, Console, ASP.NET Core, Razor Pages, and more
-
-## Quick Start
+## Quick start
 
 ```csharp
-using ReactiveUI.AspNetCore.SignalR.Client.Rx;
 using Microsoft.AspNetCore.SignalR.Client;
+using ReactiveUI.AspNetCore.SignalR.Client.Rx;
 
 var connection = new HubConnectionBuilder()
-    .WithUrl("http://localhost:5000/hub")
+    .WithUrl("https://localhost:5001/chat")
     .WithAutomaticReconnect()
     .Build();
 
-// Subscribe to a hub method
-var sub = connection.On(new HubMethod<string>("Stream")).Subscribe(Console.WriteLine);
+// Print every message the hub sends to "ReceiveMessage".
+using var messages = connection.On(new HubMethod<(string User, string Text)>("ReceiveMessage"))
+    .Subscribe(message => Console.WriteLine($"{message.Value1}: {message.Value2}"));
 
-// Start the connection reactively
+// Start the connection.
+using var started = connection.StartObservable().Subscribe();
+```
+
+## Listen to hub methods
+
+`HubMethod<TResult>` names a hub method and the type it carries. `On` returns an observable that emits each time the hub calls that method.
+
+```csharp
+// No arguments.
+connection.On("Ping").Subscribe(_ => Console.WriteLine("ping"));
+
+// One argument.
+connection.On(new HubMethod<int>("Counter")).Subscribe(count => Console.WriteLine(count));
+
+// Several arguments arrive as a tuple, up to eight.
+connection.On(new HubMethod<(string, int)>("Score"))
+    .Subscribe(score => Console.WriteLine($"{score.Value1} has {score.Value2}"));
+```
+
+The handler is registered when you subscribe and removed when you dispose the subscription.
+
+## Start and stop the connection
+
+```csharp
+// Start once.
 connection.StartObservable().Subscribe();
+
+// Retry the start up to three times.
+connection.StartObservable(3, cancellationToken).Subscribe();
+
+// Start only if the connection is disconnected.
+connection.EnsureStarted().Subscribe();
+
+// Stop.
+connection.StopObservable().Subscribe();
 ```
 
-## Advanced Usage
-
-### Using HubBuilder for Lifecycle Management
+`Start` starts a connection whenever another observable emits. Use it to connect from a screen event:
 
 ```csharp
-using ReactiveUI.AspNetCore.SignalR.Client.Rx;
-
-HubBuilder.Create(builder => builder.WithUrl("https://localhost:53933/ChatHub"))
-    .Subscribe(x =>
-    {
-        var connection = x.HubConnection;
-        var disposables = x.Disposables;
-
-        // Listen for messages
-        disposables.Add(connection.On(new HubMethod<(string, string)>("ReceiveMessage"))
-            .Subscribe(msg => Console.WriteLine($"{msg.Value1}: {msg.Value2}")));
-
-        // Handle connection closed
-        disposables.Add(connection.HasClosed().Subscribe(error =>
-            Console.WriteLine($"Closed: {error?.Message}")));
-
-        // Start the connection from any observable trigger.
-        // disposables.Add(connectRequested.Start(connection).Subscribe());
-    });
+connectClicked
+    .Start(connection)
+    .Subscribe(started => Console.WriteLine($"Connected as {started.ConnectionId}"));
 ```
 
-### Streaming from the Server
+## Call the hub
 
 ```csharp
-connection.StreamObservable(new HubMethod<int>("Counter"), CancellationToken.None, 10)
+// Invoke a method and read its result.
+connection.InvokeObservable(new HubMethod<int>("Add"), cancellationToken, 1, 2)
+    .Subscribe(sum => Console.WriteLine($"Sum: {sum}"));
+
+// Invoke a method that returns nothing, and wait for the server to finish it.
+connection.InvokeObservable("Reset", cancellationToken).Subscribe();
+
+// Send a method without waiting for the server to run it.
+connection.SendObservable("Notify", cancellationToken, "Hello")
+    .Subscribe(_ => Console.WriteLine("Sent"));
+```
+
+## Read a server stream
+
+`StreamObservable` emits each item the server streams, then completes when the stream ends.
+
+```csharp
+connection.StreamObservable(new HubMethod<int>("Countdown"), cancellationToken, 10)
     .Subscribe(
         value => Console.WriteLine($"Received: {value}"),
-        ex => Console.WriteLine($"Error: {ex.Message}"),
+        error => Console.WriteLine($"Error: {error.Message}"),
         () => Console.WriteLine("Stream completed"));
 ```
 
-### Invoking Methods and Sending Data
+## Watch the connection
 
 ```csharp
-// Invoke a method and get a result
-connection.InvokeObservable(new HubMethod<int>("AddNumbers"), CancellationToken.None, 1, 2)
-    .Subscribe(result => Console.WriteLine($"Sum: {result}"));
+// The current state, then every change.
+connection.StateChanges().Subscribe(state => Console.WriteLine($"State: {state}"));
 
-// Send a method (fire-and-forget)
-connection.SendObservable("Notify", CancellationToken.None, "Hello!")
-    .Subscribe(_ => Console.WriteLine("Notification sent"));
-```
-
-### Observing Connection State
-
-```csharp
-connection.StateChanges().Subscribe(state =>
-    Console.WriteLine($"Connection state: {state}"));
-
-// Wait for a specific state
+// The connection's state once it matches, at once if it already does.
 connection.WaitForState(HubConnectionState.Connected)
-    .Subscribe(_ => Console.WriteLine("Connected!"));
+    .Subscribe(_ => Console.WriteLine("Connected"));
+
+// Connection events.
+connection.HasClosed().Subscribe(error => Console.WriteLine($"Closed: {error?.Message}"));
+connection.IsReconnecting().Subscribe(error => Console.WriteLine("Reconnecting"));
+connection.HasReconnected().Subscribe(id => Console.WriteLine($"Reconnected as {id}"));
 ```
 
-### Razor Pages Example
+## Manage a connection with HubBuilder
+
+`HubBuilder.Create` builds the connection and gives you a disposable group for its subscriptions. Disposing the outer subscription disposes the group and the connection.
 
 ```csharp
-@page
-@using ReactiveUI.AspNetCore.SignalR.Client.Rx
-@inject Microsoft.AspNetCore.SignalR.Client.HubConnection Connection
-
-@functions {
-    protected override void OnInitialized()
+using var lifetime = HubBuilder.Create(builder => builder.WithUrl("https://localhost:5001/chat"))
+    .Subscribe(hub =>
     {
-        Connection.On(new HubMethod<string>("ReceiveMessage"))
-            .Subscribe(msg => /* update UI */);
-        Connection.StartObservable().Subscribe();
-    }
-}
+        var connection = hub.HubConnection;
+
+        hub.Disposables.Add(connection.On(new HubMethod<(string, string)>("ReceiveMessage"))
+            .Subscribe(message => Console.WriteLine($"{message.Value1}: {message.Value2}")));
+
+        hub.Disposables.Add(connection.HasClosed()
+            .Subscribe(error => Console.WriteLine($"Closed: {error?.Message}")));
+
+        hub.Disposables.Add(connection.StartObservable().Subscribe());
+    });
 ```
 
-## API Reference
+## API overview
 
-### Event Subscription
-- `On(string methodName)`: No-arg handler
-- `On<T>(HubMethod<T> method)`
-- `On<T1, T2>(HubMethod<(T1, T2)> method)`
-- ... up to 8 arguments
+### `HubMethod<TResult>`
 
-### Connection Lifecycle
-- `StartObservable()` / `StartObservable(CancellationToken)`
-- `StartObservable(int? retryCount, CancellationToken)`
-- `StopObservable()` / `StopObservable(CancellationToken)`
-- `StopObservable(int? retryCount, CancellationToken)`
-- `EnsureStarted()` / `EnsureStarted(CancellationToken)`
-- `StateChanges()`
-- `WaitForState(HubConnectionState)`
+| Member | Purpose |
+| --- | --- |
+| `HubMethod(string name)` | Names a hub method that carries `TResult` |
+| `Name` | The hub method name |
+| `ResultType` | The type the method carries |
 
-### Streaming
-- `StreamObservable<T>(HubMethod<T> method, CancellationToken, params object?[] args)`
+### Hub messages
 
-### Invocation
-- `InvokeObservable<T>(HubMethod<T> method, CancellationToken, params object?[] args)`
-- `InvokeObservable(string methodName, CancellationToken, params object?[] args)`
-- `SendObservable(string methodName, CancellationToken, params object?[] args)`
+| Method | Purpose |
+| --- | --- |
+| `On(string methodName)` | Emits when the hub calls a method with no arguments |
+| `On<T>(HubMethod<T>)` | Emits each value the hub sends |
+| `On<T1, T2>(HubMethod<(T1, T2)>)` up to eight arguments | Emits each set of values as a tuple |
 
-### Connection Events
-- `HasClosed()`
-- `IsReconnecting()`
-- `HasReconnected()`
+### Connection lifecycle
 
-### HubBuilder
-- `HubBuilder.Create(Func<HubConnectionBuilder, IHubConnectionBuilder>)`
+| Method | Purpose |
+| --- | --- |
+| `StartObservable()`, `StartObservable(CancellationToken)`, `StartObservable(int?, CancellationToken)` | Starts the connection, with optional retries |
+| `StopObservable()`, `StopObservable(CancellationToken)`, `StopObservable(int?, CancellationToken)` | Stops the connection, with optional retries |
+| `EnsureStarted()`, `EnsureStarted(CancellationToken)` | Starts the connection only if it is disconnected |
+| `Start(...)` on `IObservable<HubConnection>` | Starts each connection the source emits |
+| `Start(HubConnection, ...)` on `IObservable<T>` | Starts the connection each time the source emits |
 
-## Best Practices
-- Always dispose subscriptions to avoid memory leaks.
-- Use the disposable scope returned by `HubBuilder.Create` for managing multiple subscriptions.
-- Prefer `StartObservable`/`StopObservable` for connection management in Rx scenarios.
-- Use `StreamObservable` for server-to-client streaming.
+### Calls and streams
 
-## License
+| Method | Purpose |
+| --- | --- |
+| `InvokeObservable<T>(HubMethod<T>, CancellationToken, params object?[])` | Invokes a method and emits its result |
+| `InvokeObservable(string, CancellationToken, params object?[])` | Invokes a method that returns nothing |
+| `SendObservable(string, CancellationToken, params object?[])` | Sends a method without waiting for it to run |
+| `StreamObservable<T>(HubMethod<T>, CancellationToken, params object?[])` | Emits each item of a server stream |
 
-MIT. See the [LICENSE](LICENSE) file. [LICENSE_THIRDPARTY](LICENSE_THIRDPARTY) lists the web libraries bundled with the sample app.
+### Connection state and events
 
-## See Also
-- [Microsoft.AspNetCore.SignalR.Client Documentation](https://learn.microsoft.com/aspnet/core/signalr/dotnet-client)
-- [Reactive Extensions (Rx)](https://github.com/dotnet/reactive)
+| Method | Purpose |
+| --- | --- |
+| `StateChanges()` | Emits the current `HubConnectionState`, then each change |
+| `WaitForState(HubConnectionState)` | Emits once the connection is in a state, then completes |
+| `HasClosed()` | Emits when the connection closes, with the error if there was one |
+| `IsReconnecting()` | Emits when the connection starts to reconnect |
+| `HasReconnected()` | Emits the new connection ID after a reconnect |
+
+### `HubBuilder`
+
+| Method | Purpose |
+| --- | --- |
+| `HubBuilder.Create(Func<HubConnectionBuilder, IHubConnectionBuilder>)` | Builds a connection and a disposable group for its subscriptions |
+
+## Behavior details
+
+- Hub handlers and connection events are registered when you subscribe, and removed when you dispose the subscription.
+- Start, stop, invoke, send and stream calls run when you subscribe. Each new subscription makes the call again.
+- `EnsureStarted` reads the connection state when you call it, not when you subscribe.
+- Keep every subscription and dispose it when the screen or service that owns it goes away.
+
+## Examples
+
+The [examples](src/examples/README.md) folder has runnable apps for both packages:
+
+- **Order updates:** a console client and an in-memory hub. It covers calls, streams, a dropped connection and automatic reconnection. It publishes with Native AOT.
+- **Chat:** a minimal API chat server and a WPF client.
+
+[LICENSE_THIRDPARTY](LICENSE_THIRDPARTY) lists the web libraries the chat server bundles.
 
 ## Contribute
 
