@@ -1,14 +1,14 @@
 <Project DefaultTargets="Build"
   xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <Authors>Chris Pulman</Authors>
+    <Authors>ReactiveUI and Contributors</Authors>
     <Description>An Extension of the Microsoft.AspNetCore.SignalR.Client library</Description>
     <Copyright>Copyright (c) ReactiveUI and Contributors</Copyright>
     <IsTestProject>$(MSBuildProjectName.Contains('Tests'))</IsTestProject>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <LangVersion>preview</LangVersion>
     <Configuration>$(TargetFramework)</Configuration>
-    <Company>ChrisPulman</Company>
+    <Company>ReactiveUI and Contributors</Company>
     <Nullable>enable</Nullable>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
