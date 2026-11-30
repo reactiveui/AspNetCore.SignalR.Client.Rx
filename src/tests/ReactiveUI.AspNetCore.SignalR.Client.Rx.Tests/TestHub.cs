@@ -48,6 +48,13 @@ public sealed class TestHub(TestHubEvents events) : Hub
         return Clients.Caller.SendCoreAsync(methodName, values);
     }
 
+    /// <summary>Sends the supplied arguments to the caller as a callback with the supplied name.</summary>
+    /// <param name="methodName">The callback method name.</param>
+    /// <param name="args">The callback arguments, in order.</param>
+    /// <returns>A task that represents the asynchronous send operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task SendArgs(string methodName, object?[] args) => Clients.Caller.SendCoreAsync(methodName, args);
+
     /// <summary>Aborts the current connection so automatic reconnect behavior can be observed.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AbortConnection() => Context.Abort();
