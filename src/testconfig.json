@@ -1,0 +1,19 @@
+{
+  "platform": {
+    "execution": {
+      "parallel": false
+    }
+  },
+  "codeCoverage": {
+    "Configuration": {
+      "Format": "cobertura",
+      "CodeCoverage": {
+        "SkipAutoProperties": true,
+        "ModulePaths": {
+          "Include": [ ".*ReactiveUI\\.AspNetCore\\.SignalR\\.Client\\.Rx(\\.Reactive)?\\.dll" ],
+          "Exclude": [ ".*Tests\\.dll", ".*Benchmarks\\.dll" ]
+        }
+      }
+    }
+  }
+}

@@ -22,9 +22,9 @@ internal static class Program
         const int OrderNumber = 42;
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
         var token = deadline.Token;
-        var builder = WebApplication.CreateBuilder();
+        var builder = WebApplication.CreateSlimBuilder();
         _ = builder.WebHost.UseTestServer();
-        _ = builder.Services.AddSignalR();
+        _ = builder.Services.AddSignalR().AddJsonProtocol(static options => options.PayloadSerializerOptions.TypeInfoResolverChain.Insert(0, OrderJsonContext.Default));
         await using var app = builder.Build();
         var interruptNextPoll = 0;
         _ = app.Use(async (context, next) =>
@@ -45,7 +45,8 @@ internal static class Program
         {
             options.Transports = HttpTransportType.LongPolling;
             options.HttpMessageHandlerFactory = _ => server.CreateHandler();
-        }).WithAutomaticReconnect([TimeSpan.Zero])).Subscribe(
+        }).AddJsonProtocol(static options => options.PayloadSerializerOptions.TypeInfoResolverChain.Insert(0, OrderJsonContext.Default))
+            .WithAutomaticReconnect([TimeSpan.Zero])).Subscribe(
             pair => ready.TrySetResult(pair.HubConnection),
             error => ready.TrySetException(error));
         var connection = await ready.Task.WaitAsync(token);

@@ -1,0 +1,81 @@
+namespace ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive;
+
+public static class HubBuilder
+{
+    public static System.IObservable<(Microsoft.AspNetCore.SignalR.Client.HubConnection HubConnection, System.Reactive.Disposables.CompositeDisposable Disposables)> Create(System.Func<Microsoft.AspNetCore.SignalR.Client.HubConnectionBuilder, Microsoft.AspNetCore.SignalR.Client.IHubConnectionBuilder> hubConnectionBuilder) { }
+}
+public static class HubConnectionMixins
+{
+    extension(Microsoft.AspNetCore.SignalR.Client.HubConnection connection)
+    {
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<System.Reactive.Unit> EnsureStarted() { }
+        public System.IObservable<System.Reactive.Unit> EnsureStarted(System.Threading.CancellationToken cancellationToken) { }
+        public System.IObservable<System.Exception?> HasClosed() { }
+        public System.IObservable<string?> HasReconnected() { }
+        public System.IObservable<System.Reactive.Unit> InvokeObservable(string methodName, System.Threading.CancellationToken cancellationToken, params object?[] args) { }
+        public System.IObservable<T> InvokeObservable<T>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<T> method, System.Threading.CancellationToken cancellationToken, params object?[] args) { }
+        public System.IObservable<System.Exception?> IsReconnecting() { }
+        public System.IObservable<System.Reactive.Unit> SendObservable(string methodName, System.Threading.CancellationToken cancellationToken, params object?[] args) { }
+        public System.IObservable<System.Reactive.Unit> StartObservable() { }
+        public System.IObservable<System.Reactive.Unit> StartObservable(System.Threading.CancellationToken cancellationToken) { }
+        public System.IObservable<System.Reactive.Unit> StartObservable(int? retryCount, System.Threading.CancellationToken cancellationToken) { }
+        public System.IObservable<Microsoft.AspNetCore.SignalR.Client.HubConnectionState> StateChanges() { }
+        public System.IObservable<System.Reactive.Unit> StopObservable() { }
+        public System.IObservable<System.Reactive.Unit> StopObservable(System.Threading.CancellationToken cancellationToken) { }
+        public System.IObservable<System.Reactive.Unit> StopObservable(int? retryCount, System.Threading.CancellationToken cancellationToken) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<T> StreamObservable<T>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<T> method, System.Threading.CancellationToken cancellationToken) { }
+        public System.IObservable<T> StreamObservable<T>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<T> method, System.Threading.CancellationToken cancellationToken, params object?[] args) { }
+        public System.IObservable<Microsoft.AspNetCore.SignalR.Client.HubConnectionState> WaitForState(Microsoft.AspNetCore.SignalR.Client.HubConnectionState desiredState) { }
+    }
+    extension(System.IObservable<Microsoft.AspNetCore.SignalR.Client.HubConnection> connection)
+    {
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<Microsoft.AspNetCore.SignalR.Client.HubConnection> Start() { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<Microsoft.AspNetCore.SignalR.Client.HubConnection> Start(System.Threading.CancellationToken cancellationToken) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<Microsoft.AspNetCore.SignalR.Client.HubConnection> Start(int? retryCount, System.Threading.CancellationToken cancellationToken) { }
+    }
+    extension<T>(System.IObservable<T> ignore)
+    {
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<Microsoft.AspNetCore.SignalR.Client.HubConnection> Start(Microsoft.AspNetCore.SignalR.Client.HubConnection connection) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<Microsoft.AspNetCore.SignalR.Client.HubConnection> Start(Microsoft.AspNetCore.SignalR.Client.HubConnection connection, System.Threading.CancellationToken cancellationToken) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<Microsoft.AspNetCore.SignalR.Client.HubConnection> Start(Microsoft.AspNetCore.SignalR.Client.HubConnection connection, int? retryCount, System.Threading.CancellationToken cancellationToken) { }
+    }
+}
+[System.Diagnostics.DebuggerDisplay("{Name,nq} ({ResultType.Name,nq})")]
+public sealed class HubMethod<TResult>
+{
+    public HubMethod(string name) { }
+    public string Name { get; }
+    public System.Type ResultType { get; }
+}
+public static class OnMixins
+{
+    extension(Microsoft.AspNetCore.SignalR.Client.HubConnection connection)
+    {
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<System.Reactive.Unit> On(string methodName) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<T> On<T>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<T> method) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<(T1 Value1, T2 Value2)> On<T1, T2>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<(T1 Value1, T2 Value2)> method) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<(T1 Value1, T2 Value2, T3 Value3)> On<T1, T2, T3>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<(T1 Value1, T2 Value2, T3 Value3)> method) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<(T1 Value1, T2 Value2, T3 Value3, T4 Value4)> On<T1, T2, T3, T4>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<(T1 Value1, T2 Value2, T3 Value3, T4 Value4)> method) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<(T1 Value1, T2 Value2, T3 Value3, T4 Value4, T5 Value5)> On<T1, T2, T3, T4, T5>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<(T1 Value1, T2 Value2, T3 Value3, T4 Value4, T5 Value5)> method) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<(T1 Value1, T2 Value2, T3 Value3, T4 Value4, T5 Value5, T6 Value6)> On<T1, T2, T3, T4, T5, T6>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<(T1 Value1, T2 Value2, T3 Value3, T4 Value4, T5 Value5, T6 Value6)> method) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<(T1 Value1, T2 Value2, T3 Value3, T4 Value4, T5 Value5, T6 Value6, T7 Value7)> On<T1, T2, T3, T4, T5, T6, T7>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<(T1 Value1, T2 Value2, T3 Value3, T4 Value4, T5 Value5, T6 Value6, T7 Value7)> method) { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public System.IObservable<(T1 Value1, T2 Value2, T3 Value3, T4 Value4, T5 Value5, T6 Value6, T7 Value7, T8 Value8)> On<T1, T2, T3, T4, T5, T6, T7, T8>(ReactiveUI.AspNetCore.SignalR.Client.Rx.Reactive.HubMethod<(T1 Value1, T2 Value2, T3 Value3, T4 Value4, T5 Value5, T6 Value6, T7 Value7, T8 Value8)> method) { }
+    }
+}

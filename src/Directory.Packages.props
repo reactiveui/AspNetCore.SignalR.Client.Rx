@@ -1,0 +1,43 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageVersion Include="MinVer" Version="8.0.0" />
+    <!-- StyleSharp.Analyzers, PerformanceSharp.Analyzers and SecuritySharp.Analyzers ship from the
+         same release pipeline and always share a version. -->
+    <PackageVersion Include="StyleSharp.Analyzers" Version="5.2.0" />
+    <PackageVersion Include="PerformanceSharp.Analyzers" Version="5.2.0" />
+    <PackageVersion Include="SecuritySharp.Analyzers" Version="5.2.0" />
+    <PackageVersion Include="PublicApiSharp.Analyzers" Version="2.2.0" />
+    <PackageVersion Include="ReactiveUI.Primitives" Version="10.4.0" />
+    <PackageVersion Include="ReactiveUI.Primitives.Reactive" Version="10.4.0" />
+  </ItemGroup>
+
+  <!-- Tests -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="TUnit" Version="1.90.0" />
+  </ItemGroup>
+
+  <Choose>
+    <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+      <ItemGroup>
+        <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0" />
+        <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
+      </ItemGroup>
+    </When>
+    <Otherwise>
+      <ItemGroup>
+        <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
+        <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.15" />
+      </ItemGroup>
+    </Otherwise>
+  </Choose>
+</Project>

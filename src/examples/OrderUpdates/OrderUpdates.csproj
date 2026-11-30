@@ -3,8 +3,13 @@
     <OutputType>Exe</OutputType>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
+    <PublishAot>true</PublishAot>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <!-- The hub returns plain values, so SignalR does not need its reflection-based support for custom awaitables. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="Microsoft.AspNetCore.SignalR.Hub.IsCustomAwaitableSupported" Value="false" Trim="true" />
+  </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../ReactiveUI.AspNetCore.SignalR.Client.Rx/ReactiveUI.AspNetCore.SignalR.Client.Rx.csproj" />

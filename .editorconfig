@@ -2559,7 +2559,7 @@ indent_size = 2
 [*.builds]
 indent_size = 2
 
-[*.{xml,resx,ruleset}]
+[*.{xml,stylecop,resx,ruleset}]
 indent_size = 2
 
 [*.{props,targets,config,nuspec}]

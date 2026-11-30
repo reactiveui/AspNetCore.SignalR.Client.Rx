@@ -7,12 +7,9 @@ file. This file lists the third-party libraries bundled with the samples.
 
 Web libraries in the sample
 
-The sample web app bundles these libraries under src/SampleWeb/wwwroot/lib/
-and src/SampleWeb/wwwroot/js/. Each keeps its own license file or copyright
+The sample web app bundles these libraries under
+src/examples/SignalRChat/wwwroot/lib/ and src/examples/SignalRChat/wwwroot/js/. Each keeps its own license file or copyright
 notice.
 
     Bootstrap                      MIT License, Copyright (c) The Bootstrap Authors
-    jQuery                         MIT License, Copyright OpenJS Foundation and other contributors
-    jQuery Validation              MIT License, Copyright Jörn Zaefferer
-    jQuery Validation Unobtrusive  MIT License, Copyright (c) .NET Foundation
     ASP.NET Core SignalR client    MIT License, Copyright (c) .NET Foundation and Contributors

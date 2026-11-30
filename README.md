@@ -4,7 +4,10 @@
 
 # ReactiveUI.AspNetCore.SignalR.Client.Rx
 
-[![Build](https://img.shields.io/github/actions/workflow/status/reactiveui/AspNetCore.SignalR.Client.Rx/BuildOnly.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/reactiveui/AspNetCore.SignalR.Client.Rx/actions/workflows/BuildOnly.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/reactiveui/AspNetCore.SignalR.Client.Rx/ci-build.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/reactiveui/AspNetCore.SignalR.Client.Rx/actions/workflows/ci-build.yml)
+[![NuGet](https://img.shields.io/nuget/v/ReactiveUI.AspNetCore.SignalR.Client.Rx?label=nuget&logo=nuget&logoColor=white&color=004880)](https://www.nuget.org/packages/ReactiveUI.AspNetCore.SignalR.Client.Rx)
+[![Downloads](https://img.shields.io/nuget/dt/ReactiveUI.AspNetCore.SignalR.Client.Rx?label=downloads&logo=nuget&logoColor=white&color=004880)](https://www.nuget.org/packages/ReactiveUI.AspNetCore.SignalR.Client.Rx)
+[![Coverage](https://img.shields.io/codecov/c/github/reactiveui/AspNetCore.SignalR.Client.Rx?label=coverage&logo=codecov&logoColor=white)](https://codecov.io/gh/reactiveui/AspNetCore.SignalR.Client.Rx)
 [![License](https://img.shields.io/github/license/reactiveui/AspNetCore.SignalR.Client.Rx?color=blue)](https://github.com/reactiveui/AspNetCore.SignalR.Client.Rx/blob/main/LICENSE)
 [![Discussions](https://img.shields.io/badge/discussions-ask%20a%20question-8A2BE2?logo=github&logoColor=white)](https://github.com/reactiveui/AspNetCore.SignalR.Client.Rx/discussions)
 
@@ -128,7 +131,7 @@ connection.WaitForState(HubConnectionState.Connected)
 ## API Reference
 
 ### Event Subscription
-- `On(string methodName)` — No-arg handler
+- `On(string methodName)`: No-arg handler
 - `On<T>(HubMethod<T> method)`
 - `On<T1, T2>(HubMethod<(T1, T2)> method)`
 - ... up to 8 arguments
@@ -165,15 +168,12 @@ connection.WaitForState(HubConnectionState.Connected)
 - Use `StreamObservable` for server-to-client streaming.
 
 ## License
-MIT
+
+MIT. See the [LICENSE](LICENSE) file. [LICENSE_THIRDPARTY](LICENSE_THIRDPARTY) lists the web libraries bundled with the sample app.
 
 ## See Also
 - [Microsoft.AspNetCore.SignalR.Client Documentation](https://learn.microsoft.com/aspnet/core/signalr/dotnet-client)
 - [Reactive Extensions (Rx)](https://github.com/dotnet/reactive)
-
----
-
-**ReactiveUI.AspNetCore.SignalR.Client.Rx** - Empowering Industrial Automation with Reactive Technology ⚡🏭
 
 ## Contribute
 
