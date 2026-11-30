@@ -1,0 +1,16 @@
+Third-party notices for AspNetCore.SignalR.Client.Rx
+
+AspNetCore.SignalR.Client.Rx is licensed under the MIT License in the LICENSE
+file. This file lists the third-party libraries bundled with the samples.
+
+-------------------------------------------------------------------------------
+
+Web libraries in the sample
+
+The sample web app bundles these libraries under src/SampleWeb/wwwroot/lib/.
+Each folder keeps the library's own license file and copyright notice.
+
+    Bootstrap                      MIT License, Copyright (c) The Bootstrap Authors
+    jQuery                         MIT License, Copyright OpenJS Foundation and other contributors
+    jQuery Validation              MIT License, Copyright Jörn Zaefferer
+    jQuery Validation Unobtrusive  MIT License, Copyright (c) .NET Foundation

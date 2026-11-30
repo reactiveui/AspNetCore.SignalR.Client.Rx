@@ -3,7 +3,7 @@
   <PropertyGroup>
     <Authors>Chris Pulman</Authors>
     <Description>An Extension of the Microsoft.AspNetCore.SignalR.Client library</Description>
-    <Copyright>Copyright © https://github.com/ChrisPulman $([System.DateTime]::Now.ToString(yyyy))</Copyright>
+    <Copyright>Copyright (c) ReactiveUI and Contributors</Copyright>
     <IsTestProject>$(MSBuildProjectName.Contains('Tests'))</IsTestProject>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <LangVersion>preview</LangVersion>
