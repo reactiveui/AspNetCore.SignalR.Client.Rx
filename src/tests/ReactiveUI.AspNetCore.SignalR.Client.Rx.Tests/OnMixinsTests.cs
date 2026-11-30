@@ -9,7 +9,7 @@ namespace ReactiveUI.AspNetCore.SignalR.Client.Rx.Tests;
 #endif
 
 /// <summary>Tests observable start triggers.</summary>
-public sealed class OnMixinsTests
+public sealed partial class OnMixinsTests
 {
     /// <summary>The maximum duration of an asynchronous test operation.</summary>
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(5);

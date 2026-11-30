@@ -9,7 +9,7 @@ namespace ReactiveUI.AspNetCore.SignalR.Client.Rx.Tests;
 #endif
 
 /// <summary>Tests observable hub connection extension methods.</summary>
-public sealed class HubConnectionMixinsTests
+public sealed partial class HubConnectionMixinsTests
 {
     /// <summary>A generic test hub method name.</summary>
     private const string ValueMethod = "Value";

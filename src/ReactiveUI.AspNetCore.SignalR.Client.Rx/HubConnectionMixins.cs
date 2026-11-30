@@ -23,7 +23,7 @@ public static class HubConnectionMixins
         {
             _ = connection ?? throw new ArgumentNullException(nameof(connection));
 
-            return Observable.FromAsync(() => ToRxVoidAsync(connection.StartAsync())).OnErrorRetry();
+            return ApplyRetry(Observable.FromAsync(() => ToRxVoidAsync(connection.StartAsync())), null);
         }
 
         /// <summary>Starts the connection, retrying until it succeeds or <paramref name="cancellationToken"/> is cancelled.</summary>
@@ -34,7 +34,7 @@ public static class HubConnectionMixins
         {
             _ = connection ?? throw new ArgumentNullException(nameof(connection));
 
-            return Observable.FromAsync(() => ToRxVoidAsync(connection.StartAsync(cancellationToken))).OnErrorRetry();
+            return ApplyRetry(Observable.FromAsync(() => ToRxVoidAsync(connection.StartAsync(cancellationToken))), null);
         }
 
         /// <summary>Starts the connection, making at most <paramref name="retryCount"/> attempts.</summary>
@@ -82,7 +82,7 @@ public static class HubConnectionMixins
         {
             _ = connection ?? throw new ArgumentNullException(nameof(connection));
 
-            return Observable.FromAsync(() => ToRxVoidAsync(connection.StopAsync())).OnErrorRetry();
+            return ApplyRetry(Observable.FromAsync(() => ToRxVoidAsync(connection.StopAsync())), null);
         }
 
         /// <summary>Stops the connection, retrying until it succeeds or <paramref name="cancellationToken"/> is cancelled.</summary>
@@ -93,7 +93,7 @@ public static class HubConnectionMixins
         {
             _ = connection ?? throw new ArgumentNullException(nameof(connection));
 
-            return Observable.FromAsync(() => ToRxVoidAsync(connection.StopAsync(cancellationToken))).OnErrorRetry();
+            return ApplyRetry(Observable.FromAsync(() => ToRxVoidAsync(connection.StopAsync(cancellationToken))), null);
         }
 
         /// <summary>Stops the connection, making at most <paramref name="retryCount"/> attempts.</summary>
@@ -298,10 +298,12 @@ public static class HubConnectionMixins
         {
             _ = connection ?? throw new ArgumentNullException(nameof(connection));
 
+            // Each event maps to the state it announces rather than reading connection.State, because the handlers can run
+            // after the connection has already moved on (for example Reconnecting running after the reconnect succeeded).
             return Observable.Merge(
-                    connection.HasClosed().Select(_ => connection.State),
-                    connection.IsReconnecting().Select(_ => connection.State),
-                    connection.HasReconnected().Select(_ => connection.State))
+                    connection.HasClosed().Select(static _ => HubConnectionState.Disconnected),
+                    connection.IsReconnecting().Select(static _ => HubConnectionState.Reconnecting),
+                    connection.HasReconnected().Select(static _ => HubConnectionState.Connected))
                 .StartWith(connection.State)
                 .DistinctUntilChanged();
         }
@@ -391,7 +393,9 @@ public static class HubConnectionMixins
     {
         if (!retryCount.HasValue)
         {
-            return source.OnErrorRetry();
+            // OnErrorRetry can drop its resubscription when the first attempt fails before Subscribe returns, which leaves
+            // the start hanging; Retry with the largest count is the same unbounded policy without that race.
+            return source.Retry(int.MaxValue);
         }
 
         return retryCount.Value == 0

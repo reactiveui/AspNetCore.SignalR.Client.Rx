@@ -48,6 +48,13 @@ public sealed class TestHub(TestHubEvents events) : Hub
         return Clients.Caller.SendCoreAsync(methodName, values);
     }
 
+    /// <summary>Sends the supplied arguments to the caller as a callback with the supplied name.</summary>
+    /// <param name="methodName">The callback method name.</param>
+    /// <param name="args">The callback arguments, in order.</param>
+    /// <returns>A task that represents the asynchronous send operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task SendArgs(string methodName, object?[] args) => Clients.Caller.SendCoreAsync(methodName, args);
+
     /// <summary>Aborts the current connection so automatic reconnect behavior can be observed.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AbortConnection() => Context.Abort();
@@ -60,6 +67,37 @@ public sealed class TestHub(TestHubEvents events) : Hub
         events.ObserveConnection(Context.ConnectionId);
         return Task.FromResult(value);
     }
+
+    /// <summary>Returns the supplied integer.</summary>
+    /// <param name="value">The value to return.</param>
+    /// <returns>A task that returns the supplied value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task<int> EchoInt(int value) => Task.FromResult(value);
+
+    /// <summary>Returns the supplied long integer.</summary>
+    /// <param name="value">The value to return.</param>
+    /// <returns>A task that returns the supplied value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task<long> EchoLong(long value) => Task.FromResult(value);
+
+    /// <summary>Returns the supplied double.</summary>
+    /// <param name="value">The value to return.</param>
+    /// <returns>A task that returns the supplied value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task<double> EchoDouble(double value) => Task.FromResult(value);
+
+    /// <summary>Returns the supplied integers.</summary>
+    /// <param name="values">The values to return.</param>
+    /// <returns>A task that returns the supplied values.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task<int[]> EchoInts(int[] values) => Task.FromResult(values);
+
+    /// <summary>Fails the invocation with a hub exception.</summary>
+    /// <param name="message">The exception message.</param>
+    /// <returns>A task that never completes successfully.</returns>
+    /// <exception cref="HubException">Always thrown with <paramref name="message"/>.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task Fail(string message) => throw new HubException(message);
 
     /// <summary>Stores a notification for the test to read.</summary>
     /// <param name="value">The notification value.</param>

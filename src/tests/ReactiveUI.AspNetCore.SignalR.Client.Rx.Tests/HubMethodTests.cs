@@ -9,7 +9,7 @@ namespace ReactiveUI.AspNetCore.SignalR.Client.Rx.Tests;
 #endif
 
 /// <summary>Tests strongly typed hub method descriptors.</summary>
-public sealed class HubMethodTests
+public sealed partial class HubMethodTests
 {
     /// <summary>Verifies that a descriptor exposes its method name and result type.</summary>
     /// <returns>A task that represents the asynchronous test operation.</returns>
