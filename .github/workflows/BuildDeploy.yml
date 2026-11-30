@@ -241,7 +241,7 @@ jobs:
 
       - name: Verify package identities and generator isolation
         shell: bash
-        run: python3 src/eng/verify-package-layout.py packages
+        run: dotnet run --file src/eng/PackageLayoutVerification.cs -- packages
 
       - name: Upload unsigned packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
