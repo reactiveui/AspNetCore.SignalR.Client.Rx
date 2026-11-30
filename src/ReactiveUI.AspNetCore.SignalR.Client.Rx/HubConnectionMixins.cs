@@ -298,10 +298,12 @@ public static class HubConnectionMixins
         {
             _ = connection ?? throw new ArgumentNullException(nameof(connection));
 
+            // Each event maps to the state it announces rather than reading connection.State, because the handlers can run
+            // after the connection has already moved on (for example Reconnecting running after the reconnect succeeded).
             return Observable.Merge(
-                    connection.HasClosed().Select(_ => connection.State),
-                    connection.IsReconnecting().Select(_ => connection.State),
-                    connection.HasReconnected().Select(_ => connection.State))
+                    connection.HasClosed().Select(static _ => HubConnectionState.Disconnected),
+                    connection.IsReconnecting().Select(static _ => HubConnectionState.Reconnecting),
+                    connection.HasReconnected().Select(static _ => HubConnectionState.Connected))
                 .StartWith(connection.State)
                 .DistinctUntilChanged();
         }
