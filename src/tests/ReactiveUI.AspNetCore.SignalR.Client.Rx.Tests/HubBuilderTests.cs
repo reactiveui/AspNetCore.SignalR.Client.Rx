@@ -9,7 +9,7 @@ namespace ReactiveUI.AspNetCore.SignalR.Client.Rx.Tests;
 #endif
 
 /// <summary>Tests observable hub connection creation.</summary>
-public sealed class HubBuilderTests
+public sealed partial class HubBuilderTests
 {
     /// <summary>Verifies that a missing builder delegate is rejected.</summary>
     /// <returns>A task that represents the asynchronous test operation.</returns>
