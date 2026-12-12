@@ -30,14 +30,14 @@
   <Choose>
     <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
       <ItemGroup>
-        <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0" />
-        <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
+        <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.1" />
+        <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
       </ItemGroup>
     </When>
     <Otherwise>
       <ItemGroup>
-        <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
-        <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.15" />
+        <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />
+        <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
       </ItemGroup>
     </Otherwise>
   </Choose>
